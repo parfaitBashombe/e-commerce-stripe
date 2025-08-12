@@ -4,9 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCartStore } from "@/store/cart-store";
 import { checkoutAction } from "./checkout-action";
+import { useActionState } from "react";
+import { Loader } from "lucide-react";
 
 export default function CheckoutPage() {
   const { items, removeItem, addItem } = useCartStore();
+  const [state, action, pending] = useActionState(checkoutAction, undefined);
   const total = items.reduce(
     (acc, item) => acc + item.price * item.quantity,
     0
@@ -62,10 +65,10 @@ export default function CheckoutPage() {
           </div>
         </CardContent>
       </Card>
-      <form action={checkoutAction} className="max-w-md mx-auto">
+      <form action={action} className="max-w-md mx-auto">
         <input type="hidden" name="items" value={JSON.stringify(items)} />
         <Button type="submit" variant="default" className="w-full">
-          Proceed to Payment
+          {pending && <Loader className="animate-spin" />} Proceed to Payment
         </Button>
       </form>
     </div>
